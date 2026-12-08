@@ -1,5 +1,5 @@
 const { EventEmitter } = require("events");
 
-const parcelEvents = new EventEmitter();
+class ParcelEvents extends EventEmitter {}
 
-module.exports = parcelEvents;
+module.exports = new ParcelEvents();

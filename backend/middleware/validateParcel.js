@@ -1,5 +1,12 @@
 const validateParcel = (req, res, next) => {
-  const { destinationCity, weightKg, serviceType } = req.body;
+  const { originHubId, destinationCity, weightKg, serviceType } = req.body || {};
+
+  if (!originHubId) {
+    return res.status(400).json({
+      success: false,
+      message: "Origin hub is required",
+    });
+  }
 
   if (
     !destinationCity ||
@@ -24,7 +31,7 @@ const validateParcel = (req, res, next) => {
     });
   }
 
-  if (!["standard", "express"].includes(serviceType)) {
+  if (serviceType !== undefined && !["standard", "express"].includes(serviceType)) {
     return res.status(400).json({
       success: false,
       message: "Invalid service type",

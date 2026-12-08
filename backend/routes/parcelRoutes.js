@@ -3,6 +3,7 @@ const router = express.Router();
 
 const Parcel = require("../models/Parcel");
 const Hub = require("../models/Hub");
+const Customer = require("../models/Customer");
 
 const authGuard = require("../middleware/authGuard");
 const authorize = require("../middleware/authorize");
@@ -29,7 +30,16 @@ router.post(
         });
       }
 
-      let charge = 50 + 20 * weightKg;
+      const customer = await Customer.findById(req.user.id).select("email");
+
+      if (!customer) {
+        return res.status(404).json({
+          success: false,
+          message: "Customer not found",
+        });
+      }
+
+      let charge = 50 + 20 * Number(weightKg);
 
       if (serviceType === "express") {
         charge *= 1.5;
@@ -38,7 +48,7 @@ router.post(
       charge = Math.round(charge);
 
       const parcel = await Parcel.create({
-        trackingId: "SP" + Date.now() + crypto.randomInt(100, 999),
+        trackingId: "SP" + Date.now() + crypto.randomInt(100000, 1000000),
 
         customerId: req.user.id,
 
@@ -56,6 +66,12 @@ router.post(
       res.status(201).json({
         success: true,
         parcel,
+      });
+
+      parcelEvents.emit("parcel-booked", {
+        trackingId: parcel.trackingId,
+        destinationCity: parcel.destinationCity,
+        customerEmail: customer.email,
       });
     } catch (error) {
       next(error);
@@ -135,15 +151,21 @@ router.patch(
 
       const FLOW = ["booked", "in-transit", "out-for-delivery", "delivered"];
       const currentStatusIndex = FLOW.indexOf(parcel.status);
+      const nextStatus = FLOW[currentStatusIndex + 1];
+      const requestedStatus = req.body && req.body.status;
 
-      if (currentStatusIndex < 0 || currentStatusIndex === FLOW.length - 1) {
+      if (
+        currentStatusIndex < 0 ||
+        !nextStatus ||
+        (requestedStatus !== undefined && requestedStatus !== nextStatus)
+      ) {
         return res.status(400).json({
           success: false,
-          message: "Parcel has no next status",
+          message: "Invalid status transition",
         });
       }
 
-      parcel.status = FLOW[currentStatusIndex + 1];
+      parcel.status = nextStatus;
 
       await parcel.save();
       parcelEvents.emit("parcel:statusChanged", {
