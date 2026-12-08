@@ -1,31 +1,37 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState } from "react";
 
-const AuthContext = createContext(null)
+const AuthContext = createContext();
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
+export const AuthProvider = ({ children }) => {
+  const [customer, setCustomer] = useState(null);
+  const [token, setToken] = useState(null);
+  const [role, setRole] = useState(null);
 
-  function login(name, role) {
-    setUser({ name, role })
-  }
+  const login = (user, jwt) => {
+    setCustomer(user);
+    setToken(jwt);
+    setRole(user.role);
+  };
 
-  function logout() {
-    setUser(null)
-  }
+  const logout = () => {
+    setCustomer(null);
+    setToken(null);
+    setRole(null);
+  };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider
+      value={{
+        customer,
+        token,
+        role,
+        login,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
-  )
-}
+  );
+};
 
-export function useAuth() {
-  const context = useContext(AuthContext)
-
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-
-  return context
-}
+export const useAuth = () => useContext(AuthContext);

@@ -1,48 +1,57 @@
-import { useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext.jsx'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-function LoginPage() {
-  const { user, login } = useAuth()
-  const navigate = useNavigate()
-  const [name, setName] = useState('')
-  const [role, setRole] = useState('customer')
+const LoginPage = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  if (user) {
-    return <Navigate to="/book" replace />
-  }
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-  function handleSubmit(event) {
-    event.preventDefault()
-    login(name.trim(), role)
-    navigate(role === 'agent' ? '/agent' : '/book')
-  }
+  const handleLogin = (e) => {
+    e.preventDefault();
+
+    // Temporary login for frontend testing.
+    // Replace with the backend API call in Task 2.
+
+    login(
+      {
+        name: "Test Customer",
+        email,
+        role: "customer",
+      },
+      "temporary-token",
+    );
+
+    navigate("/book");
+  };
 
   return (
-    <section className="panel narrow-panel">
-      <h1>Sign in</h1>
-      <p>Enter your name to continue to the parcel portal.</p>
-      <form className="form-stack" onSubmit={handleSubmit}>
-        <label>
-          Name
-          <input
-            autoComplete="name"
-            onChange={(event) => setName(event.target.value)}
-            required
-            value={name}
-          />
-        </label>
-        <label>
-          Account type
-          <select onChange={(event) => setRole(event.target.value)} value={role}>
-            <option value="customer">Customer</option>
-            <option value="agent">Agent</option>
-          </select>
-        </label>
-        <button type="submit">Continue</button>
-      </form>
-    </section>
-  )
-}
+    <div>
+      <h2>Login</h2>
 
-export default LoginPage
+      <form onSubmit={handleLogin}>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
+
+        <button type="submit">Login</button>
+      </form>
+    </div>
+  );
+};
+
+export default LoginPage;

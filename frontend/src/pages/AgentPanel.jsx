@@ -1,10 +1,10 @@
-function AgentPanel() {
+const AgentPanel = () => {
   return (
-    <section className="panel">
-      <h1>Agent panel</h1>
-      <p>Parcel management tools for agents go here.</p>
-    </section>
-  )
-}
+    <div>
+      <h2>Agent Panel</h2>
+      <p>Manage parcel status updates here.</p>
+    </div>
+  );
+};
 
-export default AgentPanel
+export default AgentPanel;

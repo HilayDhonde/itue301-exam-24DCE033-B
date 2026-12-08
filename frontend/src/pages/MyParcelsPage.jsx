@@ -1,22 +1,10 @@
-import ParcelCard from '../components/ParcelCard.jsx'
-
-const parcels = []
-
-function MyParcelsPage() {
+const MyParcelsPage = () => {
   return (
-    <section className="panel">
-      <h1>My parcels</h1>
-      {parcels.length ? (
-        <div className="parcel-list">
-          {parcels.map((parcel) => (
-            <ParcelCard key={parcel.trackingNumber} parcel={parcel} />
-          ))}
-        </div>
-      ) : (
-        <p>Your parcel bookings will appear here.</p>
-      )}
-    </section>
-  )
-}
+    <div>
+      <h2>My Parcels</h2>
+      <p>Your booked parcels will appear here.</p>
+    </div>
+  );
+};
 
-export default MyParcelsPage
+export default MyParcelsPage;

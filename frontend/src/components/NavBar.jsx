@@ -1,30 +1,22 @@
-import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext.jsx'
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-function NavBar() {
-  const { user, logout } = useAuth()
+const NavBar = () => {
+  const { token, logout } = useAuth();
 
   return (
-    <header className="site-header">
-      <Link className="brand" to="/">
-        Parcel Portal
-      </Link>
-      <nav aria-label="Main navigation">
-        {user ? (
-          <>
-            <Link to="/book">Book a parcel</Link>
-            <Link to="/parcels">My parcels</Link>
-            {user.role === 'agent' && <Link to="/agent">Agent panel</Link>}
-            <button className="link-button" onClick={logout} type="button">
-              Sign out
-            </button>
-          </>
-        ) : (
-          <Link to="/login">Sign in</Link>
-        )}
-      </nav>
-    </header>
-  )
-}
+    <nav>
+      <h2>SwiftParcel</h2>
 
-export default NavBar
+      {token && (
+        <>
+          <Link to="/book">Book Parcel</Link>
+          <Link to="/my-parcels">My Parcels</Link>
+          <button onClick={logout}>Logout</button>
+        </>
+      )}
+    </nav>
+  );
+};
+
+export default NavBar;
