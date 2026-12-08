@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -9,22 +10,21 @@ const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
 
-    // Temporary login for frontend testing.
-    // Replace with the backend API call in Task 2.
+    try {
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/api/v1/auth/login`,
+        { email, password },
+      );
 
-    login(
-      {
-        name: "Test Customer",
-        email,
-        role: "customer",
-      },
-      "temporary-token",
-    );
+      login(res.data.customer, res.data.token);
 
-    navigate("/book");
+      navigate(res.data.customer.role === "agent" ? "/agent" : "/book");
+    } catch (err) {
+      alert(err.response?.data?.message || "Login failed");
+    }
   };
 
   return (
@@ -35,7 +35,6 @@ const LoginPage = () => {
         <input
           type="email"
           placeholder="Email"
-          value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
@@ -43,7 +42,6 @@ const LoginPage = () => {
         <input
           type="password"
           placeholder="Password"
-          value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
